@@ -12,66 +12,44 @@ void file(string s) {
     }
 }
 
-const int mxn = 1e6 + 1;
-
-int n, q;
-int a[mxn], bit[mxn];
-
-void update(int pos, int val) {
-    while(pos <= n) {
-        bit[pos] += val;
-        pos += pos & -pos;
-    }
-}
-
-int find_kth(int k) {
-    int pow = 1;
-
-    while(pow << 1<= n) pow <<= 1;
-
-    int idx = 0;
-    while(pow > 0) {
-        int nxt = idx + pow;
-
-        if(nxt <= n && bit[nxt] < k) {
-            k -= bit[nxt];
-
-            idx = nxt;
-        }
-
-        pow >>= 1;
-    }
-
-    return idx + 1;
-}
-
 int main() {
     ios_base::sync_with_stdio(false);
     cin.tie(NULL);
     file("orz");
 
-    cin >> n >> q;
+    int n; cin >> n;
+
+    int a[n];
+    for(int i = 0; i < n; i++) cin >> a[i];
+
+    int val[n][n] = {};
+
     for(int i = 0; i < n; i++) {
-        cin >> a[i];
-        update(a[i], 1);
+        val[i][i] = a[i];
     }
 
-    int cnt = n;
-    while(q--) {
-        int k; cin >> k;
-
-        if(k < 0) {
-            int pos = find_kth(-k);
-            update(pos, -1);
-            cnt--;
-        }
-        else {
-            update(k, 1);
-            cnt++;
+    for(int len = 2; len <= n; len++) {
+        for(int l = 0; l + len - 1 < n; l++) {
+            int r = l + len - 1;
+            for(int k = l; k < r; k++) {
+                if(val[l][k] && val[l][k] == val[k + 1][r]) {
+                    val[l][r] = val[l][k] + 1;
+                    break;
+                }
+            }
         }
     }
 
-    cout << (cnt? find_kth(1) : 0);
+    vector<int> dp(n, INT_MAX);
+
+    for(int i = 0; i < n; i++) {
+        for(int j = -1; j < i; j++) {
+            if(val[j + 1][i]) dp[i] = min(dp[i], dp[j] + 1);
+        }
+    }
+
+    cout << dp[n];
+
 
     return 0;
 }
